@@ -7,7 +7,7 @@
 | Login GitHub | Rôle(s) | Prénom Nom |
 |---|---|---|
 | @KOR0N | API | DAUVEL Alexandre |
-| @LOGIN_WORKER | Worker | <nom prénom> |
+| @clipc | Worker | DOITEAU Pierre |
 | @LOGIN_INFRA | Plateforme | <nom prénom> |
 | @MiniPoin | CI & Ops | ANDRÉ Axel   |
 
