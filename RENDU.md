@@ -8,23 +8,32 @@
 
 ---
 
-## 1. Rôle API — @…
+## 1. Rôle API — @KOR0N
 
 **Q1.** Pourquoi `POST /upload` renvoie-t-il `202 Accepted` et pas `200 OK` ? Que doit faire le client ensuite ?
 
-> …
+> `202 Accepted` signifie que la demande est reçue mais pas encore traitée : le contrôle du
+> fichier est fait plus tard par le worker, à partir de la queue SQS. Le client conserve le
+> `job_id` et interroge `GET /status/<job_id>` jusqu'à obtenir `DONE` ou `FAILED`.
 
 **Q2.** Dans quel ordre l'API écrit-elle dans S3, DynamoDB et SQS ? Que se passerait-il si on envoyait le message SQS **avant** d'écrire `PENDING` ?
 
-> …
+> Ordre : S3 (fichier), puis DynamoDB (`PENDING`), puis SQS (message). Si le message partait avant
+> `PENDING`, un worker rapide pourrait écrire `DONE`, puis l'API l'écraserait avec `PENDING` :
+> le dépôt resterait bloqué. Le message est donc publié quand tout ce qu'il référence existe.
 
 **Q3.** Comment l'API obtient-elle ses identifiants AWS en compose, puis en Swarm ? Pourquoi garder un « repli » sur les variables d'environnement ?
 
-> …
+> `read_secret()` lit d'abord le fichier `/run/secrets/<nom>`, sinon la variable d'environnement.
+> En compose (dev), les identifiants factices viennent de l'environnement ; en Swarm, des Docker
+> secrets montés en fichiers. Le repli permet d'utiliser le même code en dev, en test et en Swarm.
 
 **Q4.** Comparez `docker history` de votre image avant / après le multi-stage. Qu'est-ce qui a disparu de l'image finale, et pourquoi la taille ne baisse-t-elle pas autant qu'espéré ?
 
-> …
+> D'après `docker history`, l'image passe d'environ 1282 Mo à 195 Mo. Disparaissent les couches de
+> l'image complète : outils de compilation et paquets `-dev` (709 Mo), autres paquets Debian
+> (202 + 65 Mo). Il reste la base slim et Python (~134 Mo) et le venv (61 Mo, surtout les dépendances).
+> La baisse est limitée par ce socle ; l'essentiel du gain vient de la base `slim`, pas du seul multi-stage.
 
 ## 2. Rôle Worker — @…
 
