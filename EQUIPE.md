@@ -9,7 +9,7 @@
 | @KOR0N | API | DAUVEL Alexandre |
 | @LOGIN_WORKER | Worker | <nom prénom> |
 | @LOGIN_INFRA | Plateforme | <nom prénom> |
-| @LOGIN_OPS | CI & Ops | <nom prénom> |
+| @MiniPoin | CI & Ops | ANDRÉ Axel   |
 
 <!--
 Règles :
