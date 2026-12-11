@@ -14,7 +14,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Une PR qui ne touche que l'équipe ou la doc ne relance pas lint, tests, build… :
@@ -78,36 +78,171 @@ jobs:
           cache-dependency-path: ${{ matrix.component }}/requirements*.txt
       - run: pip install -r ${{ matrix.component }}/requirements-dev.txt
       - run: pytest -q ${{ matrix.component }}/tests
+    # Build des images (cache GHA) exportées en tarball : le scan et le push partent des mêmes couches.
+  build:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [api, worker]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: docker/setup-buildx-action@v4.4.1
+      - name: Build ${{ matrix.component }} (cache GHA) et export en tarball
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: ./${{ matrix.component }}
+          push: false
+          tags: pipeline-${{ matrix.component }}:ci
+          outputs: type=docker,dest=${{ runner.temp }}/${{ matrix.component }}.tar
+          cache-from: type=gha,scope=${{ matrix.component }}
+          cache-to: type=gha,scope=${{ matrix.component }},mode=max
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: image-${{ matrix.component }}
+          path: ${{ runner.temp }}/${{ matrix.component }}.tar
+          retention-days: 1
+          if-no-files-found: error
 
-  # TODO(ops): ajouter les jobs suivants (voir README, séquence 2) :
-  #   build : matrix [api, worker], docker/build-push-action avec cache GHA,
-  #           export de l'image en tarball (outputs: type=docker,dest=...) + upload-artifact ;
-  #   scan  : Trivy sur chaque tarball (aquasecurity/trivy-action, version épinglée),
-  #           rapport SARIF publié dans l'onglet Security, puis scan bloquant
-  #           severity CRITICAL, ignore-unfixed, exit-code 1 ;
-  #   e2e   : docker compose up -d --build --wait, tests/e2e.sh, logs si échec, down -v ;
-  #   push  : uniquement sur main (et tags v*), après e2e : ghcr.io/<owner>/<repo>/api et /worker,
-  #           tags sha-<court> et latest (semver sur tag v*) via docker/metadata-action.
-  #   Doc : https://docs.docker.com/build/ci/github-actions/
-  #   Chaque nouveau job dépend (directement ou non) de lint / unit-tests : il est donc sauté avec
-  #   eux sur une PR équipe/doc. Ajoutez-le aussi dans les needs de ci-ok.
 
-  # Job unique à rendre obligatoire dans la protection de main (séquence 2).
+            # Scan AVANT toute publication : une image vulnérable ne doit jamais atteindre GHCR.
+  scan:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+      security-events: write # upload SARIF (onglet Security)
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [api, worker]
+    steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: image-${{ matrix.component }}
+          path: ${{ runner.temp }}/images
+      - name: Trivy - rapport SARIF (non bloquant)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          input: ${{ runner.temp }}/images/${{ matrix.component }}.tar
+          format: sarif
+          output: trivy-${{ matrix.component }}.sarif
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "0"
+      - name: Publier le rapport dans l'onglet Security
+        # dépôt privé sans code scanning : l'upload échoue, ce n'est pas bloquant (voir DEPANNAGE.md)
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v4.39.6
+        with:
+          sarif_file: trivy-${{ matrix.component }}.sarif
+          category: trivy-${{ matrix.component }}
+      - name: Trivy - scan bloquant (CRITICAL corrigeable = rouge)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          input: ${{ runner.temp }}/images/${{ matrix.component }}.tar
+          format: table
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+    # Test de bout en bout : la stack compose complète, construite depuis le code mergé de tous les rôles.
+  e2e:
+    needs: [lint, unit-tests, scan]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Démarrer la stack (docker compose, attente des healthchecks)
+        run: docker compose up -d --build --wait --wait-timeout 240
+      - name: Test de bout en bout
+        run: ./tests/e2e.sh
+      - name: Logs en cas d'échec
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --no-color --tail=200
+      - name: Arrêt et nettoyage
+        if: always()
+        run: docker compose down -v --remove-orphans
+
+
+          # Publication GHCR : uniquement depuis main (ou un tag v*), et seulement après un e2e vert.
+  push:
+    needs: [e2e]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write # push sur ghcr.io (+ Settings > Actions > Workflow permissions)
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [api, worker]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Nom d'image GHCR (doit être en minuscules)
+        id: image
+        env:
+          REPO: ${{ github.repository }}
+          COMPONENT: ${{ matrix.component }}
+        run: echo "name=ghcr.io/${REPO,,}/${COMPONENT}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v4.4.1
+      - uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tags et labels (sha-xxxxxxx, latest, semver sur tag v*)
+        id: meta
+        uses: docker/metadata-action@v6.2.0
+        with:
+          images: ${{ steps.image.outputs.name }}
+          tags: |
+            type=sha,format=short
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+      - name: Build et push ${{ matrix.component }}
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: ./${{ matrix.component }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.component }}
+
+
+
+            # Job unique à rendre obligatoire dans la protection de main (séquence 2).
+  # `push` est sauté sur les PR : il est attendu « skipped » hors push main/tag, « success » sinon.
   ci-ok:
     if: always()
-    needs: [changes, lint, unit-tests]
+    needs: [changes, lint, unit-tests, build, scan, e2e, push]
     runs-on: ubuntu-24.04
     steps:
       - name: Tous les jobs requis sont verts
         env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
+          REQUIRED: >-
+            ${{ needs.lint.result }} ${{ needs.unit-tests.result }}
+            ${{ needs.build.result }} ${{ needs.scan.result }} ${{ needs.e2e.result }}
+          PUSH: ${{ needs.push.result }}
+          EVENT: ${{ github.event_name }}
           CHANGES: ${{ needs.changes.result }}
           CODE: ${{ needs.changes.outputs.code }}
         run: |
-          echo "Résultats : $RESULTS"
+          echo "Requis : $REQUIRED | push : $PUSH | événement : $EVENT"
           [ "$CHANGES" = success ] || exit 1
           if [ "$CODE" = false ]; then
             echo "PR équipe/doc uniquement : lint, tests, build… non requis"
             exit 0
           fi
-          for r in $RESULTS; do [ "$r" = "success" ] || exit 1; done
+          for r in $REQUIRED; do [ "$r" = "success" ] || exit 1; done
+          if [ "$EVENT" = push ]; then
+            [ "$PUSH" = success ] || { echo "push GHCR attendu en succès sur main/tag"; exit 1; }
+          else
+            [ "$PUSH" = skipped ] || exit 1
+          fi
