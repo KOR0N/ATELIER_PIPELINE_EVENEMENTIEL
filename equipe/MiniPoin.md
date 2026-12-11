@@ -1,11 +1,11 @@
-# Fiche individuelle — @<login>
+# Fiche individuelle — @MiniPoin
 
-> Copiez ce fichier en `equipe/<votre-login>.md` (séquence 0) et complétez-le au fil de l'atelier.
+> Copiez ce fichier en `equipe/MiniPoin.md` (séquence 0) et complétez-le au fil de l'atelier.
 > Cette fiche compte dans votre note individuelle : soyez précis et honnête.
 
 ## Rôle(s)
 
-<!-- API / Worker / Plateforme / CI & Ops -->
+<!--CI & Ops -->
 
 ## Ce que j'ai livré
 
@@ -23,7 +23,7 @@
 
 ## Ce que j'ai appris d'un autre rôle
 
-## Score `./scripts/check.sh <mon rôle>` en fin d'atelier
+## Score `./scripts/check.sh CI & Ops` en fin d'atelier
 
 ```text
 (collez la sortie ici)
