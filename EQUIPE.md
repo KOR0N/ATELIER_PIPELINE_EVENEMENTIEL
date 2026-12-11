@@ -8,7 +8,7 @@
 |---|---|---|
 | @LOGIN_API | API | <nom prénom> |
 | @LOGIN_WORKER | Worker | <nom prénom> |
-| @juldeb_INFRA | Plateforme | DE_BARROS Julien |
+| @juldeb | Plateforme | DE_BARROS Julien |
 | @LOGIN_OPS | CI & Ops | <nom prénom> |
 
 <!--
