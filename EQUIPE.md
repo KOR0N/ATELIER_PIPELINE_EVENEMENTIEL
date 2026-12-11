@@ -9,7 +9,7 @@
 | @KOR0N | API | DAUVEL Alexandre |
 | @clipc | Worker | DOITEAU Pierre |
 | @juldeb | Plateforme | DE_BARROS Julien |
-| @MiniPoin | CI & Ops | ANDRÉ Axel  |
+| @MiniPoin | CI & Ops | ANDRÉ Axel   |
 
 <!--
 Règles :

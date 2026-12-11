@@ -16,10 +16,10 @@
 /stack.yml               @juldeb
 
 # Rôle 4 — CI & Ops
-/.github/workflows/      @LOGIN_OPS
-/observability/          @LOGIN_OPS
+/.github/workflows/      @MiniPoin
+/observability/          @MiniPoin
 
 # Fichiers communs : toute l'équipe
-/docs/                   @KOR0N @clipc @juldeb @LOGIN_OPS
-/tests/                  @KOR0N @clipc @juldeb @LOGIN_OPS
-/RENDU.md                @KOR0N @clipc @juldeb @LOGIN_OPS
+/docs/                   @KOR0N @clipc @juldeb @MiniPoin
+/tests/                  @KOR0N @clipc @juldeb @MiniPoin
+/RENDU.md                @KOR0N @clipc @juldeb @MiniPoin
