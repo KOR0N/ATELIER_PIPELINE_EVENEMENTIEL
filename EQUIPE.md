@@ -8,7 +8,7 @@
 |---|---|---|
 | @KOR0N | API | DAUVEL Alexandre |
 | @clipc | Worker | DOITEAU Pierre |
-| @LOGIN_INFRA | Plateforme | <nom prénom> |
+| @juldeb | Plateforme | DE_BARROS Julien |
 | @LOGIN_OPS | CI & Ops | <nom prénom> |
 
 <!--

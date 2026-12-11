@@ -1,14 +1,20 @@
-# Fiche individuelle — @<login>
+# Fiche individuelle — @Juldeb
 
-> Copiez ce fichier en `equipe/<votre-login>.md` (séquence 0) et complétez-le au fil de l'atelier.
+> Copiez ce fichier en `equipe/juldeb.md` (séquence 0) et complétez-le au fil de l'atelier.
 > Cette fiche compte dans votre note individuelle : soyez précis et honnête.
 
 ## Rôle(s)
 
-<!-- API / Worker / Plateforme / CI & Ops -->
+<!Plateforme>
 
 ## Ce que j'ai livré
-
+gh pr list
+gh pr diff <n>
+gh pr review <n> --approve --body "Relu : EQUIPE.md, CODEOWNERS et fiche vérifiés dans le diff"
+gh pr merge <n> --merge --delete-branchgh pr list
+gh pr diff <n>
+gh pr review <n> --approve --body "Relu : EQUIPE.md, CODEOWNERS et fiche vérifiés dans le diff"
+gh pr merge <n> --merge --delete-branch
 | PR | Titre | Issue fermée |
 |---|---|---|
 | #  | | # |
@@ -23,7 +29,7 @@
 
 ## Ce que j'ai appris d'un autre rôle
 
-## Score `./scripts/check.sh <mon rôle>` en fin d'atelier
+## Score `./scripts/check.sh Plateforme` en fin d'atelier
 
 ```text
 (collez la sortie ici)

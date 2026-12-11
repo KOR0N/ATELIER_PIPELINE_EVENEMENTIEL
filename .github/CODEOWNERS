@@ -11,15 +11,15 @@
 /worker/                 @clipc
 
 # Rôle 3 — Plateforme
-/infra/                  @LOGIN_INFRA
-/compose.yml             @LOGIN_INFRA
-/stack.yml               @LOGIN_INFRA
+/infra/                  @juldeb
+/compose.yml             @juldeb
+/stack.yml               @juldeb
 
 # Rôle 4 — CI & Ops
 /.github/workflows/      @LOGIN_OPS
 /observability/          @LOGIN_OPS
 
 # Fichiers communs : toute l'équipe
-/docs/                   @LOGIN_API @clipc @LOGIN_INFRA @LOGIN_OPS
-/tests/                  @LOGIN_API @clipc @LOGIN_INFRA @LOGIN_OPS
-/RENDU.md                @LOGIN_API @clipc @LOGIN_INFRA @LOGIN_OPS
+/docs/                   @KOR0N @clipc @juldeb @LOGIN_OPS
+/tests/                  @KOR0N @clipc @juldeb @LOGIN_OPS
+/RENDU.md                @KOR0N @clipc @juldeb @LOGIN_OPS
