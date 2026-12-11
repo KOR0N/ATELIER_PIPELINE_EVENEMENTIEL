@@ -1,13 +1,13 @@
 # 👥 Équipe
 
-**Nom de l'équipe** : <nom de l'équipe>
+**Nom de l'équipe** : ALJUPIAX
 
-**Dépôt** : https://github.com/<owner>/<repo>
+**Dépôt** : https://github.com/KOR0N/ATELIER_PIPELINE_EVENEMENTIEL
 
 | Login GitHub | Rôle(s) | Prénom Nom |
 |---|---|---|
-| @LOGIN_API | API | <nom prénom> |
-| @LOGIN_WORKER | Worker | <nom prénom> |
+| @KOR0N | API | DAUVEL Alexandre |
+| @clipc | Worker | DOITEAU Pierre |
 | @juldeb | Plateforme | DE_BARROS Julien |
 | @LOGIN_OPS | CI & Ops | <nom prénom> |
 

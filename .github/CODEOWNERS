@@ -5,10 +5,10 @@
 # Équipe de 3 : la même personne remplace les placeholders LOGIN_INFRA et LOGIN_OPS.
 
 # Rôle 1 — API
-/api/                    @LOGIN_API
+/api/                    @KOR0N
 
 # Rôle 2 — Worker
-/worker/                 @LOGIN_WORKER
+/worker/                 @clipc
 
 # Rôle 3 — Plateforme
 /infra/                  @juldeb
@@ -20,6 +20,6 @@
 /observability/          @LOGIN_OPS
 
 # Fichiers communs : toute l'équipe
-/docs/                   @LOGIN_API @LOGIN_WORKER @juldeb @LOGIN_OPS
-/tests/                  @LOGIN_API @LOGIN_WORKER @juldeb @LOGIN_OPS
-/RENDU.md                @LOGIN_API @LOGIN_WORKER @juldeb @LOGIN_OPS
+/docs/                   @KOR0N @clipc @juldeb @LOGIN_OPS
+/tests/                  @KOR0N @clipc @juldeb @LOGIN_OPS
+/RENDU.md                @KOR0N @clipc @juldeb @LOGIN_OPS
