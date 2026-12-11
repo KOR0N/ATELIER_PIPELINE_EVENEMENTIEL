@@ -2,7 +2,7 @@
 
 Source de vérité partagée par l'API, le worker, la plateforme et la CI. À remplir ensemble en séquence 0, puis à valider dans l'issue « Contrat d'interface v1 » (template 📜 Contrat d'interface). Toute modification ultérieure passe par une PR relue par les rôles concernés.
 
-Validé par : API ☐ · Worker ☐ · Plateforme ☐ · CI & Ops ☐
+Validé par : API ☑ · Worker ☑ · Plateforme ☑ · CI & Ops ☑
 
 ## Ressources AWS (Floci)
 
